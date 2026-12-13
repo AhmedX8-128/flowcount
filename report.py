@@ -1,5 +1,3 @@
-"""Build an offline report from a session. No raw video or network calls."""
-
 import argparse
 import csv
 import json
@@ -33,7 +31,7 @@ def render(config, events, demo=False):
         interrupted=config.get("status") == "interrupted",
     )
     return TEMPLATE.read_text(encoding="utf-8").replace(
-        "/*SESSION*/null", json.dumps(payload, allow_nan=False)
+        "'__FLOWCOUNT_DATA__'", json.dumps(payload, allow_nan=False)
     )
 
 
@@ -66,7 +64,7 @@ def demo_report():
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("folder", nargs="?", type=Path)
     args = parser.parse_args()
     if args.folder:

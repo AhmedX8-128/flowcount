@@ -1,5 +1,3 @@
-"""Carry an unfinished crossing over a short, unambiguous ID change."""
-
 from collections import Counter
 
 from counting import check_crossing

@@ -1,5 +1,3 @@
-"""Compare tracks with individual CAVIAR boxes near the doorway."""
-
 import csv
 from collections import defaultdict
 

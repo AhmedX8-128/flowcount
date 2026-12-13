@@ -26,7 +26,6 @@ class Gate:
 
 
 class Line:
-    """Two endpoints and one point on the IN side, in source pixels."""
 
     def __init__(self, a, b, inside, width, height, fps):
         if not isfinite(fps) or any(
@@ -142,7 +141,6 @@ def count_events(tracks, gate, original=False):
 
 
 def remove_bounces(events, fps=25, *, live=False):
-    """Cancel an immediate reversal by the same track in a recorded clip."""
     last = {}
     cancelled = set()
     for index, event in enumerate(events):

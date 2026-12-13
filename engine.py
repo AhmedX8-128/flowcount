@@ -1,5 +1,3 @@
-"""Shared processing pipeline for the GUI and the headless CLI."""
-
 import hashlib
 import json
 from collections import Counter

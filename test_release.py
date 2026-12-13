@@ -49,7 +49,7 @@ class ReleaseTests(unittest.TestCase):
         html = render({"source": "rtsp://private/001", "initial": None}, [])
         self.assertNotIn("rtsp://", html)
         self.assertIn('"initial": null', html)
-        self.assertNotIn("/*SESSION*/null", html)
+        self.assertNotIn("'__FLOWCOUNT_DATA__'", html)
 
     def test_report_invalid_direction(self):
         with self.assertRaises(ValueError):

@@ -55,7 +55,7 @@ footer{padding:4px 0 28px}#tag{color:#70e7d1;font-size:13px;font-weight:600}
 <div class="row" style="margin-top:12px"><button id="prev">‹</button><small id="page"></small><button id="next">›</button></div></section>
 <footer class="muted" id="note"></footer></main>
 <script>
-const data=/*SESSION*/null;
+const data='__FLOWCOUNT_DATA__';
 const el=id=>document.getElementById(id), set=(id,v)=>el(id).textContent=v;
 let ar=false,page=0,filtered=[],direction='ALL';
 const tr=(a,b)=>ar?b:a;

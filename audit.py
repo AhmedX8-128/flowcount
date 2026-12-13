@@ -1,5 +1,3 @@
-"""Keep strict event scores and diagnose unmatched events separately."""
-
 import json
 from collections import Counter
 
@@ -11,7 +9,6 @@ from external import DATA, OUT, rows
 
 
 def pair_events(labels, events, mode):
-    """Prefer the maximum number of valid pairs, then nearest times."""
     cost = np.full((len(labels), len(events)), 1e6)
     for i, label in enumerate(labels):
         for j, event in enumerate(events):

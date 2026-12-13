@@ -1,5 +1,3 @@
-"""Create a darker copy for a separate stress test."""
-
 import cv2
 
 from detect import ROOT, VIDEO_PATH

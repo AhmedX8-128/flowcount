@@ -1,5 +1,3 @@
-"""Replay the same person detections through each tracker and score crossing events."""
-
 import argparse
 import csv
 from collections import Counter, defaultdict

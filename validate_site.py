@@ -1,5 +1,3 @@
-"""Evaluate one previously unseen local recording against a frozen reference."""
-
 import argparse
 import csv
 import math

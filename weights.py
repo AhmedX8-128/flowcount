@@ -1,5 +1,3 @@
-"""Fetch only the two supported Ultralytics artifacts on explicit request."""
-
 import argparse
 import hashlib
 from pathlib import Path
@@ -42,6 +40,6 @@ def install(name, folder=MODELS):
 
 
 if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
+    parser = argparse.ArgumentParser()
     parser.add_argument("name", choices=FILES, default="yolo11n", nargs="?")
     print(install(parser.parse_args().name))

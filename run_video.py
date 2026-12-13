@@ -1,5 +1,3 @@
-"""Process a local, constant-frame-rate clip without a desktop."""
-
 import argparse
 from pathlib import Path
 from threading import Event
@@ -11,7 +9,7 @@ from engine import process
 
 
 def main():
-    p = argparse.ArgumentParser(description=__doc__)
+    p = argparse.ArgumentParser()
     p.add_argument("video", type=Path)
     p.add_argument(
         "--gate",

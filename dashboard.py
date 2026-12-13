@@ -1,5 +1,3 @@
-"""Local desktop counter. Only the selected source is read."""
-
 import os
 import tkinter as tk
 import webbrowser

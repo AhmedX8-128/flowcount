@@ -1,5 +1,3 @@
-"""Paired diagnostic on known problem cases, not an independent test."""
-
 import csv
 import time
 from collections import Counter

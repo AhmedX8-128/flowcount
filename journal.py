@@ -1,5 +1,3 @@
-"""Durable local events. No camera addresses or video frames are stored."""
-
 import json
 import sqlite3
 from datetime import datetime

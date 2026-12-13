@@ -1,5 +1,3 @@
-"""Replay ByteTrack offline. BoT-SORT also needs the video for camera motion."""
-
 import argparse
 import csv
 import json
