@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FlowCount • Session report</title>
+<style>
+*{box-sizing:border-box}
+body{background:#f2f5f8;color:#172c42;margin:0;font:15px/1.5 system-ui,Segoe UI,sans-serif;font-variant-numeric:tabular-nums}
+main,nav{max-width:1160px;margin:auto;padding:0 24px}
+header{background:#10283c;color:white}
+nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{min-height:70px}
+.brand{display:flex;align-items:center;gap:10px;font-size:21px;font-weight:700;direction:ltr}
+.brand i{color:#69e4c9;font-size:30px;line-height:1}
+button,select,input{font:inherit;cursor:pointer}
+button,select{border:1px solid #ccd8e2;border-radius:9px;background:white;color:#203e56;padding:8px 15px;font-weight:600}
+button:hover,select:hover{border-color:#128273}
+#lang{color:white;background:#213f55;border-color:#557083}
+#download{background:#076b62;border-color:#076b62;color:white}
+#download:hover{background:#064e47}
+h1,h2,p{margin:0}h1{font-size:30px;letter-spacing:-.7px}h2{font-size:18px}
+.intro{margin:26px 0 19px}
+small,.muted{font-size:14px;color:#5a7081}
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+article,section{background:white;border:1px solid #dce5eb;border-radius:16px;padding:18px 22px;box-shadow:0 3px 8px #16365303}
+article strong{font-size:34px;display:block;direction:ltr;text-align:match-parent}
+article span{font-weight:600;color:#506679}
+article:first-child strong,.in{color:#007768}article:nth-child(2) strong,.out{color:#b74f2b}
+section{margin:16px 0}
+#graph{width:100%;display:block;height:224px;direction:ltr}
+#at{color:#06675c;background:#e4f6f2;border-radius:8px;padding:6px 10px;font-weight:650}
+#scrub{width:100%;accent-color:#087c6a;margin:4px 0}
+#warning{background:#fff4da;padding:12px;border-radius:8px;margin:12px 0}
+table{border-collapse:collapse;width:100%;min-width:490px;font-size:14px}
+th,td{padding:10px 12px;text-align:start;border-bottom:1px solid #e6edf1}
+th{color:#51677b;background:#f4f7fa;position:sticky;top:0}
+.scroll{max-height:310px;overflow:auto;margin-top:14px}
+.in,.out{font-weight:700}
+footer{padding:4px 0 28px}#tag{color:#70e7d1;font-size:13px;font-weight:600}
+[dir=rtl] h1{letter-spacing:0}
+[dir=rtl] article strong{text-align:right}
+@media(max-width:680px){main,nav{padding:0 12px}.cards{grid-template-columns:1fr 1fr;gap:8px}article,section{padding:12px}article strong{font-size:26px}#tag{display:none}h1{font-size:24px}.intro{margin:16px 0}#graph{height:180px}}
+</style>
+<header><nav><div class="brand"><i>⇅</i> FlowCount</div><span id="tag"></span><button id="lang">العربية</button></nav></header>
+<main>
+<div class="row intro"><div><h1 id="title"></h1><p id="info" class="muted"></p></div><button id="download"></button></div>
+<div id="warning" hidden></div>
+<div class="cards" id="cards"></div>
+<section><div class="row"><h2 id="trend"></h2><span id="at"></span></div>
+<canvas id="graph" role="img"></canvas>
+<input type="range" dir="ltr" id="scrub" min="0" step="any">
+<div class="row muted"><span id="hint"></span><span id="peak"></span></div></section>
+<section><div class="row"><h2 id="events"></h2><select id="filter" aria-label="Direction"></select></div>
+<div class="scroll"><table><thead id="head"></thead><tbody id="list"></tbody></table></div>
+<div class="row" style="margin-top:12px"><button id="prev">‹</button><small id="page"></small><button id="next">›</button></div></section>
+<footer class="muted" id="note"></footer></main>
+<script>
+const data={"rows": [[31.0, "IN", 11, 775], [52.0, "IN", 12, 1300], [65.0, "IN", 13, 1625], [90.0, "IN", 14, 2250], [102.0, "OUT", 15, 2550], [125.0, "OUT", 16, 3125], [140.0, "IN", 17, 3500], [163.0, "IN", 18, 4075], [192.0, "IN", 19, 4800], [214.0, "IN", 20, 5350], [229.0, "IN", 21, 5725], [254.0, "OUT", 22, 6350], [264.0, "IN", 23, 6600], [289.0, "OUT", 24, 7225], [311.0, "IN", 25, 7775], [326.0, "IN", 26, 8150], [340.0, "IN", 27, 8500], [360.0, "IN", 28, 9000], [389.0, "IN", 29, 9725], [404.0, "OUT", 30, 10100], [424.0, "IN", 31, 10600], [450.0, "IN", 32, 11250], [470.0, "OUT", 33, 11750], [493.0, "IN", 34, 12325], [511.0, "IN", 35, 12775], [530.0, "IN", 36, 13250], [544.0, "OUT", 37, 13600], [561.0, "OUT", 38, 14025], [586.0, "OUT", 39, 14650], [607.0, "IN", 40, 15175], [629.0, "IN", 41, 15725], [643.0, "OUT", 42, 16075], [666.0, "IN", 43, 16650], [695.0, "OUT", 44, 17375], [713.0, "OUT", 45, 17825], [724.0, "IN", 46, 18100], [753.0, "IN", 47, 18825], [771.0, "IN", 48, 19275], [782.0, "IN", 49, 19550], [807.0, "IN", 50, 20175], [826.0, "IN", 51, 20650], [847.0, "IN", 52, 21175], [861.0, "IN", 53, 21525], [892.0, "IN", 54, 22300], [908.0, "IN", 55, 22700], [927.0, "IN", 56, 23175], [952.0, "IN", 57, 23800], [973.0, "IN", 58, 24325], [994.0, "IN", 59, 24850], [1014.0, "IN", 60, 25350], [1033.0, "OUT", 61, 25825], [1041.0, "IN", 62, 26025], [1068.0, "IN", 63, 26700], [1092.0, "OUT", 64, 27300], [1108.0, "IN", 65, 27700], [1124.0, "IN", 66, 28100], [1149.0, "OUT", 67, 28725], [1165.0, "IN", 68, 29125], [1180.0, "OUT", 69, 29500], [1204.0, "OUT", 70, 30100], [1228.0, "IN", 71, 30700], [1241.0, "IN", 72, 31025], [1266.0, "IN", 73, 31650], [1293.0, "OUT", 74, 32325], [1311.0, "OUT", 75, 32775], [1328.0, "IN", 76, 33200], [1353.0, "IN", 77, 33825], [1365.0, "IN", 78, 34125], [1382.0, "OUT", 79, 34550], [1406.0, "IN", 80, 35150], [1435.0, "OUT", 81, 35875], [1446.0, "IN", 82, 36150], [1475.0, "IN", 83, 36875], [1492.0, "OUT", 84, 37300], [1505.0, "OUT", 85, 37625], [1522.0, "OUT", 86, 38050], [1550.0, "OUT", 87, 38750], [1572.0, "OUT", 88, 39300], [1590.0, "OUT", 89, 39750], [1612.0, "OUT", 90, 40300], [1629.0, "OUT", 91, 40725], [1654.0, "IN", 92, 41350], [1671.0, "OUT", 93, 41775], [1681.0, "OUT", 94, 42025]], "initial": 12, "duration": 1800.0, "gaps": 0, "demo": true, "interrupted": false};
+const el=id=>document.getElementById(id), set=(id,v)=>el(id).textContent=v;
+let ar=false,page=0,filtered=[],direction='ALL';
+const tr=(a,b)=>ar?b:a;
+const known=data.initial!==null;
+const fmt=t=>[Math.floor(t/3600),Math.floor(t/60)%60,Math.floor(t)%60].map(n=>String(n).padStart(2,'0')).join(':');
+let inside=data.initial??0,peak=inside,low=inside,entered=0;
+const rows=data.rows.map(([t,d,id,f])=>{
+ inside+=d==='IN'?1:-1;
+ if(d==='IN')entered++;
+ peak=Math.max(peak,inside);low=Math.min(low,inside);
+ return [t,d,id,f,inside];
+});
+const out=rows.length-entered,net=entered-out,range=el('scrub');
+range.max=data.duration||1;range.value=data.duration;range.disabled=!data.duration;
+function graph(){
+ const c=el('graph'),w=c.clientWidth,h=c.clientHeight,scale=window.devicePixelRatio||1;
+ c.width=w*scale;c.height=h*scale;
+ const g=c.getContext('2d');g.scale(scale,scale);
+ const time=Number(range.value),maxT=data.duration||1;
+ const x=t=>36+(w-72)*t/maxT,base=Math.min(low,0),top=Math.max(4,Math.ceil((peak-base)/4)*4);
+ const y=v=>h-32-(h-52)*(v-base)/top;
+ g.font='12px system-ui';g.fillStyle='#587082';g.strokeStyle='#e2e9ee';
+ for(let i=0;i<=4;i++){
+  const v=base+top*i/4;
+  g.beginPath();g.moveTo(36,y(v));g.lineTo(w-36,y(v));g.stroke();
+  g.fillText(v,4,y(v)+4);
+ }
+ g.textAlign='center';
+ const ticks=w<500?2:6;
+ for(let i=0;i<=ticks;i++)g.fillText(fmt(data.duration*i/ticks),x(maxT*i/ticks),h-8);
+ let v=data.initial??0,at=v;
+ g.beginPath();g.moveTo(x(0),y(v));
+ for(const r of rows){g.lineTo(x(r[0]),y(v));v=r[4];g.lineTo(x(r[0]),y(v));if(r[0]<=time)at=v}
+ g.lineTo(x(maxT),y(v));g.lineWidth=2.5;g.strokeStyle='#088675';g.stroke();
+ g.lineTo(x(maxT),y(base));g.lineTo(x(0),y(base));g.closePath();
+ const gradient=g.createLinearGradient(0,0,0,h);gradient.addColorStop(0,'#16baa942');gradient.addColorStop(1,'#16baa904');g.fillStyle=gradient;g.fill();
+ g.beginPath();g.moveTo(x(time),20);g.lineTo(x(time),h-32);g.strokeStyle='#193c58';g.lineWidth=1;g.stroke();
+ g.beginPath();g.arc(x(time),y(at),5,0,Math.PI*2);g.fillStyle='#14384c';g.fill();
+ set('at',fmt(time)+'  ·  '+(known?tr('Inside','بالداخل'):tr('Net','الصافي'))+' '+at)
+}
+function table(){
+ filtered=rows.filter(r=>direction==='ALL'||r[1]===direction);
+ const pages=Math.max(1,Math.ceil(filtered.length/50));
+ page=Math.min(page,pages-1);
+ const labels=[tr('Elapsed (s)','الوقت (ث)'),tr('Direction','الاتجاه'),tr('Track','المسار'),tr('Frame','الإطار'),known?tr('Inside','بالداخل'):tr('Net','الصافي')];
+ el('head').innerHTML='<tr>'+labels.map(v=>'<th>'+v+'</th>').join('')+'</tr>';
+ el('list').innerHTML=filtered.slice(page*50,page*50+50).map(([t,d,id,f,v])=>
+ '<tr><td>'+t.toFixed(3)+'</td><td class="'+d.toLowerCase()+'">'+(d==='IN'?tr('↓ IN','دخول'):tr('↑ OUT','خروج'))+'</td><td>'+id+'</td><td>'+f+'</td><td>'+v+'</td></tr>').join('');
+ set('page',(page+1)+' / '+pages+'  ·  '+filtered.length+' '+tr('events','حدث'));
+ el('prev').disabled=page===0;el('next').disabled=page>=pages-1;
+ document.querySelector('.scroll').scrollTop=0
+}
+function render(){
+ document.documentElement.dir=ar?'rtl':'ltr';document.documentElement.lang=ar?'ar':'en';
+ set('lang',ar?'English':'العربية');set('title',tr('Doorway activity','حركة العبور'));
+ set('tag',tr('LOCAL SESSION REPORT','تقرير الجلسة المحلي'));
+ set('info',(data.demo?tr('Synthetic demo','مثال اصطناعي'):tr('Recorded session','جلسة مسجلة'))+'   ·   '+fmt(data.duration)+'   ·   '+tr('Initial count','الرصيد الأولي')+' '+(data.initial??'—')+'   ·   '+tr('Gaps','الانقطاعات')+' '+data.gaps);
+ set('download',tr('↓  Export filtered CSV','تنزيل الصفوف المحددة'));
+ const alert=data.gaps||data.interrupted||(known&&low<0);
+ el('warning').hidden=!alert;set('warning',tr('Interrupted stream or negative occupancy. Verify the count manually.','انقطاع أو رصيد سالب. راجع العدد يدويًا.'));
+ el('cards').innerHTML=[[tr('↓ Entered','الدخول'),entered],[tr('↑ Exited','الخروج'),out],[tr('Net change','صافي التغير'),(net>0?'+':'')+net],[tr('Final occupancy','الرصيد النهائي'),known?inside:'—']].map(([k,v])=>'<article><span>'+k+'</span><strong>'+v+'</strong></article>').join('');
+ set('trend',known?tr('Occupancy over time','عدد الموجودين بمرور الوقت'):tr('Net movement','صافي الحركة'));
+ range.setAttribute('aria-label',tr('Review time','وقت المراجعة'));el('graph').setAttribute('aria-label',el('trend').textContent);
+ set('hint',tr('Move the slider to inspect a moment.','حرّك المؤشر لمراجعة أي لحظة.'));
+ set('peak',(known?tr('Peak occupancy','أقصى رصيد'):tr('Peak net change','أقصى تغير صافٍ'))+'  '+peak);
+ set('events',tr('Crossing log','سجل العبور'));
+ el('filter').innerHTML=['ALL','IN','OUT'].map((k,i)=>'<option value="'+k+'">'+[tr('All directions','كل الاتجاهات'),tr('Entries','الدخول'),tr('Exits','الخروج')][i]+'</option>').join('');
+ el('filter').value=direction;
+ set('note',tr('The chart uses the entire session. Track IDs are temporary. Repeated crossings are counted separately.','يعرض الرسم الجلسة كاملة. أرقام المسارات مؤقتة ويُحسب كل عبور على حدة.'));
+ graph();table()
+}
+el('lang').onclick=()=>{ar=!ar;render()};
+range.oninput=graph;window.onresize=graph;
+el('filter').onchange=e=>{direction=e.target.value;page=0;table()};
+el('prev').onclick=()=>{page--;table()};el('next').onclick=()=>{page++;table()};
+el('download').onclick=()=>{
+ const csv=['seconds,direction,track_id,frame,'+(known?'occupancy':'net'),...filtered.map(r=>r.join(','))].join('\r\n');
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='crossings-'+direction+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+};
+render()
+</script></html>

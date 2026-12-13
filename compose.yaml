@@ -1,0 +1,8 @@
+services:
+  report:
+    build: .
+    ports:
+      - "127.0.0.1:8503:8000"
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
